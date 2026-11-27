@@ -1,0 +1,11 @@
+.git
+.github
+vendor
+temp
+tests
+# Original/intermediate videos from compression work; the site serves src/res/vid
+src/small
+.DS_Store
+README.md
+Dockerfile
+.dockerignore

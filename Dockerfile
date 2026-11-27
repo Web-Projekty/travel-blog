@@ -6,27 +6,25 @@ WORKDIR /var/www/html
 
 COPY ./ /var/www/html
 
+# zip is only needed here, for composer to unpack packages
 RUN apt-get update && apt-get install -y \
     libzip-dev
 
 RUN docker-php-ext-install zip
 
-RUN composer install
+RUN composer install --no-interaction --no-dev --optimize-autoloader
 
 FROM php:8.3-apache
 
 # install dependencies
 WORKDIR /var/www/html
 
-RUN a2enmod rewrite
-RUN a2enmod actions
+RUN a2enmod rewrite actions
 
-# install dependencies
-RUN apt-get update && apt-get install -y \
-    libzip-dev
 # configure PHP
 #COPY php.ini /usr/local/etc/php/php.ini
-RUN docker-php-ext-install pdo_mysql mysqli zip
+# The app only needs the MySQL drivers at runtime (no system packages needed).
+RUN docker-php-ext-install pdo_mysql mysqli
 
 COPY --from=composer /var/www/html /var/www/html
 
@@ -43,4 +41,4 @@ COPY --from=composer /var/www/html /var/www/html
 CMD ["bash", "-c", "apache2-foreground" ]
 
 # dev
-#CMD ["bash", "-c", "composer install && apache2-foreground" ] 
+#CMD ["bash", "-c", "composer install && apache2-foreground" ]
